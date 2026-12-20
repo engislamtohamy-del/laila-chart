@@ -17,6 +17,7 @@
   .weekinfo { text-align:center; }
   .weekinfo .avg { font-size:26px; font-weight:700; color:var(--green); direction:ltr; }
   .weekinfo small { color:#666; display:block; }
+  #weekLabel { direction:ltr; unicode-bidi:isolate; }
   .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
   .tab { flex:1 0 auto; min-width:78px; text-align:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:8px 6px; cursor:pointer; font:inherit; }
   .tab .d { font-weight:600; display:block; }
@@ -34,6 +35,26 @@
   .foot { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; align-items:center; font-weight:600; }
   .foot b { color:var(--green); font-size:22px; direction:ltr; }
   .reset { display:block; margin:14px auto 0; background:none; border:none; color:#999; cursor:pointer; font:inherit; font-size:13px; }
+  .tab.rep { background:#fff7e0; border-color:#f0d58a; }
+  .tab.rep.active { background:var(--accent); border-color:var(--accent); }
+  table.rt { width:100%; border-collapse:collapse; font-size:13px; }
+  table.rt th, table.rt td { border:1px solid var(--line); padding:6px 4px; text-align:center; }
+  table.rt td:first-child, table.rt th:first-child { text-align:right; }
+  table.rt thead th { background:#f1ecff; }
+  table.rt tfoot td { font-weight:700; background:#eef7ee; color:var(--green); }
+  .printbtn { background:var(--accent); color:#fff; border:none; border-radius:999px; padding:10px 18px; font:inherit; cursor:pointer; }
+  .rtitle { text-align:center; margin-bottom:12px; }
+  .rtitle h2 { margin:0 0 4px; }
+  .rtitle div { color:#666; font-size:13px; direction:ltr; }
+  .rsum { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-weight:700; font-size:18px; }
+  .rsum b { color:var(--green); font-size:24px; direction:ltr; }
+  @media print {
+    @page { size:A4 landscape; margin:12mm; }
+    body { background:#fff; }
+    .no-print, .weekbar, .tabs, .reset, h1, .sub { display:none !important; }
+    .wrap { max-width:none; padding:0; }
+    .card { border:none; padding:0; }
+  }
 </style>
 </head>
 <body>
@@ -84,13 +105,13 @@ const openDB = () => new Promise(res => {
   } catch(e){ res(null); }
 });
 const loadAll = () => new Promise(res => {
-  if(!db) return res(JSON.parse(localStorage.getItem("laila-chart-v1")||"{}"));
+  if(!db){ try{ return res(JSON.parse(localStorage.getItem("laila-chart-v1")||"{}")); }catch(e){ return res({}); } }
   const out = {}, tx = db.transaction("weeks").objectStore("weeks").openCursor();
   tx.onsuccess = e => { const c=e.target.result; if(c){ out[c.key]=c.value; c.continue(); } else res(out); };
   tx.onerror = () => res({});
 });
 function save(wk){
-  if(!db){ localStorage.setItem("laila-chart-v1", JSON.stringify(data)); return; }
+  if(!db){ try{ localStorage.setItem("laila-chart-v1", JSON.stringify(data)); }catch(e){} return; }
   const st = db.transaction("weeks","readwrite").objectStore("weeks");
   if(wk) st.put(data[wk]||{}, wk);
   else { st.clear(); Object.keys(data).forEach(k=>st.put(data[k],k)); }
@@ -101,6 +122,26 @@ function weekStart(d){ const x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.get
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let ws = weekStart(new Date());
 let day = Math.max(0, OFFS.findIndex(o=>o>=(new Date().getDay()+3)%7));
+
+let report = false;
+function renderReport(wk, end){
+  const fd = d => d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const dayDate = o => { const x=new Date(ws); x.setDate(x.getDate()+o); return x.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); };
+  const cols = DAYS.map((_,d)=>dayScores(wk,d));
+  const dayTot = cols.map(c=>c.reduce((a,b)=>a+b,0));
+  const weekTot = dayTot.reduce((a,b)=>a+b,0);
+  const cell = (n,m) => n ? n+"/"+m : "—";
+  document.getElementById("card").innerHTML =
+    `<div class="rtitle"><h2>تقرير ليلى الأسبوعي</h2><div>Laila's Weekly Report · ${fd(ws)} – ${fd(end)}</div></div>
+    <table class="rt"><thead><tr><th>المهمة</th>${DAYS.map((n,d)=>`<th>${n}<br><small>${dayDate(OFFS[d])}</small></th>`).join("")}<th>المجموع</th></tr></thead>
+    <tbody>${TASKS.map((t,i)=>{
+      const rowTot = cols.reduce((a,c)=>a+c[i],0);
+      return `<tr><td>${t}</td>${cols.map(c=>`<td>${cell(c[i],MAX[i])}</td>`).join("")}<td><b>${rowTot}/${MAX[i]*DAYS.length}</b></td></tr>`;
+    }).join("")}</tbody>
+    <tfoot><tr><td>إجمالي اليوم</td>${dayTot.map(t=>`<td>${t}/${MAXSUM}</td>`).join("")}<td>${weekTot}/${MAXSUM*DAYS.length}</td></tr></tfoot></table>
+    <div class="rsum"><span>إجمالي الأسبوع</span><b>${weekTot}/${MAXSUM*DAYS.length}</b></div>
+    <div style="text-align:center;margin-top:16px" class="no-print"><button class="printbtn" onclick="window.print()">🖨 طباعة التقرير</button></div>`;
+}
 
 const avgOf = scores => { const v=scores.map((n,i)=>n? n*10/MAX[i%MAX.length] : 0).filter(n=>n); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
 const fmt = n => n==null ? "—" : (Math.round(n*10)/10).toString();
@@ -118,7 +159,10 @@ function render(){
   document.getElementById("tabs").innerHTML = DAYS.map((n,d)=>{
     const t = dayScores(wk,d).reduce((a,b)=>a+b,0);
     return `<button class="tab ${d===day?"active":""}" data-d="${d}"><span class="d">${n}</span><span class="a">${t}/${MAXSUM}</span></button>`;
-  }).join("");
+  }).join("") + `<button class="tab rep ${report?"active":""}" data-d="r"><span class="d">📄 التقارير</span><span class="a">Reports</span></button>`;
+  document.querySelectorAll(".tab:not(.rep)").forEach(b=>{ if(report) b.classList.remove("active"); });
+  document.getElementById("reset").style.display = report ? "none" : "";
+  if(report){ renderReport(wk, end); return; }
 
   const sc = dayScores(wk,day);
   const sum = sc.reduce((a,b)=>a+b,0);
@@ -132,7 +176,7 @@ function render(){
 }
 
 document.addEventListener("click", e=>{
-  const t = e.target.closest(".tab"); if(t){ day=+t.dataset.d; render(); }
+  const t = e.target.closest(".tab"); if(t){ if(t.dataset.d==="r") report=true; else { report=false; day=+t.dataset.d; } render(); }
 });
 document.addEventListener("change", e=>{
   if(!e.target.matches("#card select")) return;

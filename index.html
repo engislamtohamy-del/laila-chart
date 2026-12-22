@@ -2,70 +2,90 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laila's Weekly Responsibility Chart</title>
 <meta name="claude:search" content="A weekly responsibility chart in Arabic. Pick a day tab, rate each daily task, and see the day total and the week total. Clean, light, right-to-left layout with a purple accent. Also known as a chore chart or habit tracker.">
 <style>
-  :root { --green:#2b6a2f; --line:#dcdcdc; --bg:#f6f4fb; --accent:#7c4dff; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:#111; }
-  .wrap { max-width:640px; margin:0 auto; padding:16px; }
-  h1 { font-size:20px; text-align:center; margin:8px 0 2px; }
-  .sub { text-align:center; color:#666; font-size:13px; direction:ltr; margin-bottom:12px; }
-  .weekbar { display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px 14px; margin-bottom:12px; }
-  .weekbar button { border:1px solid var(--line); background:#fff; border-radius:999px; width:38px; height:38px; font-size:18px; cursor:pointer; }
+  :root { --green:#1f7a4d; --green-soft:#e8f6ee; --line:#e7e4f0; --bg:#f5f3fb; --card:#fff; --accent:#6c47e8; --accent-soft:#f0ecfe; --text:#1d1b26; --muted:#77738a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--text); }
+  button, select, textarea { font:inherit; color:inherit; }
+  .wrap { max-width:640px; margin:0 auto; padding:0 12px calc(20px + env(safe-area-inset-bottom)); }
+  header { background:linear-gradient(135deg,#6c47e8,#9a6bf5); color:#fff; margin:0 -12px; padding:calc(18px + env(safe-area-inset-top)) 16px 46px; text-align:center; border-radius:0 0 24px 24px; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  .sub { font-size:12px; opacity:.85; direction:ltr; }
+  .weekbar { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card); border-radius:18px; padding:12px; margin:-32px 0 12px; box-shadow:0 6px 20px rgba(60,40,140,.12); }
+  .weekbar button { border:0; background:var(--accent-soft); color:var(--accent); border-radius:12px; width:44px; height:44px; font-size:22px; cursor:pointer; flex:none; }
   .weekinfo { text-align:center; }
-  .weekinfo .avg { font-size:26px; font-weight:700; color:var(--green); direction:ltr; }
-  .weekinfo small { color:#666; display:block; }
+  .weekinfo .avg { font-size:26px; font-weight:800; color:var(--green); direction:ltr; line-height:1.3; }
+  .weekinfo small { color:var(--muted); display:block; font-size:12px; }
   #weekLabel { direction:ltr; unicode-bidi:isolate; }
-  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
-  .tab { flex:1 0 auto; min-width:78px; text-align:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:8px 6px; cursor:pointer; font:inherit; }
-  .tab .d { font-weight:600; display:block; }
-  .tab .a { font-size:12px; color:#666; direction:ltr; display:block; }
-  .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .tab.active .a { color:#eee; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px; }
-  .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  .head h2 { margin:0; font-size:18px; }
-  .total { font-size:26px; font-weight:700; color:var(--green); direction:ltr; }
-  .row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; gap:10px; }
-  .row label { flex:1; font-size:16px; }
-  select { width:110px; height:44px; border:1px solid var(--line); border-radius:999px; background:#fff; font-size:17px; padding:0 14px; direction:ltr; cursor:pointer; }
-  select.set { border-color:var(--green); }
-  .foot { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; align-items:center; font-weight:600; }
-  .foot b { color:var(--green); font-size:22px; direction:ltr; }
-  .reset { display:block; margin:14px auto 0; background:none; border:none; color:#999; cursor:pointer; font:inherit; font-size:13px; }
-  .tab.rep { background:#fff7e0; border-color:#f0d58a; }
-  .tab.rep.active { background:var(--accent); border-color:var(--accent); }
-  table.rt { width:100%; border-collapse:collapse; font-size:13px; }
-  table.rt th, table.rt td { border:1px solid var(--line); padding:6px 4px; text-align:center; }
-  table.rt td:first-child, table.rt th:first-child { text-align:right; }
-  table.rt thead th { background:#f1ecff; }
-  table.rt tfoot td { font-weight:700; background:#eef7ee; color:var(--green); }
-  .cm { display:block; margin-top:14px; font-weight:600; }
-  .cm textarea { width:100%; margin-top:6px; min-height:84px; border:1px solid var(--line); border-radius:12px; padding:10px; font:inherit; font-weight:400; resize:vertical; }
-  .rcm { margin-top:14px; font-size:14px; }
-  .rcm h3 { margin:0 0 6px; font-size:15px; }
-  .rcm p { margin:0 0 6px; white-space:pre-wrap; overflow-wrap:anywhere; }
-  .printbtn { background:var(--accent); color:#fff; border:none; border-radius:999px; padding:10px 18px; font:inherit; cursor:pointer; }
+  .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
+  .tab { min-width:0; min-height:52px; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:7px 2px; cursor:pointer; }
+  .tab .d { font-weight:700; font-size:14px; display:block; }
+  .tab .a { font-size:11px; color:var(--muted); direction:ltr; display:block; margin-top:2px; }
+  .tab.rep { grid-column:span 2; background:#fff6dc; border-color:#f2dc98; }
+  .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 4px 12px rgba(108,71,232,.3); }
+  .tab.active .a { color:#e9e3ff; }
+  .day-title { margin:4px 4px 10px; font-size:17px; }
+  .task { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; }
+  .task.done { border-color:#bfe3cd; }
+  .line { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .line label { flex:1; min-width:0; font-size:15px; font-weight:600; line-height:1.5; }
+  select { flex:none; width:96px; height:44px; border:1px solid var(--line); border-radius:12px; background:var(--accent-soft); font-size:16px; font-weight:700; text-align:center; text-align-last:center; direction:ltr; cursor:pointer; }
+  select.set { background:var(--green-soft); border-color:#bfe3cd; color:var(--green); }
+  textarea { display:block; width:100%; border:1px solid var(--line); border-radius:12px; background:#faf9fd; padding:9px 12px; font-size:16px; line-height:1.5; resize:none; overflow:hidden; }
+  textarea:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  textarea::placeholder { color:#aaa6ba; font-size:14px; }
+  .task textarea { margin-top:10px; }
+  .cm { display:block; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; font-weight:700; font-size:15px; }
+  .cm textarea { margin-top:8px; min-height:88px; }
+  .foot { position:sticky; bottom:calc(8px + env(safe-area-inset-bottom)); margin-top:10px; background:var(--green); color:#fff; border-radius:16px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; font-weight:700; box-shadow:0 6px 18px rgba(20,90,55,.25); }
+  .foot b { font-size:22px; direction:ltr; }
+  .tools { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin-top:12px; }
+  .reset { background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px; padding:10px 4px; }
+  .report { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 10px; }
   .rtitle { text-align:center; margin-bottom:12px; }
-  .rtitle h2 { margin:0 0 4px; }
-  .rtitle div { color:#666; font-size:13px; direction:ltr; }
-  .rsum { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-weight:700; font-size:18px; }
-  .rsum b { color:var(--green); font-size:24px; direction:ltr; }
+  .rtitle h2 { margin:0 0 4px; font-size:18px; }
+  .rtitle div { color:var(--muted); font-size:12px; direction:ltr; }
+  .scroll { overflow-x:auto; }
+  table.rt { width:100%; min-width:520px; border-collapse:separate; border-spacing:0; font-size:12px; border-top:1px solid var(--line); border-right:1px solid var(--line); }
+  table.rt th, table.rt td { border-bottom:1px solid var(--line); border-left:1px solid var(--line); padding:7px 4px; text-align:center; }
+  table.rt td:first-child, table.rt th:first-child { position:sticky; right:0; text-align:right; background:var(--card); max-width:120px; }
+  table.rt thead th, table.rt thead th:first-child { background:var(--accent-soft); }
+  table.rt tfoot td, table.rt tfoot td:first-child { font-weight:700; background:var(--green-soft); color:var(--green); }
+  .rsum { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-weight:700; font-size:17px; }
+  .rsum b { color:var(--green); font-size:23px; direction:ltr; }
+  .rcm { margin-top:16px; font-size:14px; }
+  .rcm h3 { margin:0 0 8px; font-size:15px; }
+  .rcm section { border-right:3px solid var(--accent); padding-right:10px; margin-bottom:10px; break-inside:avoid; }
+  .rcm h4 { margin:0 0 4px; font-size:14px; }
+  .rcm p { margin:0 0 4px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .printbtn { width:100%; min-height:48px; margin-top:16px; background:var(--accent); color:#fff; border:none; border-radius:14px; font-weight:700; cursor:pointer; }
+  @media (min-width:600px) {
+    .tabs { grid-template-columns:repeat(7,1fr); }
+    .tab.rep { grid-column:auto; }
+    header { margin:0; border-radius:0 0 24px 24px; }
+  }
   @media print {
-    @page { size:A4 landscape; margin:12mm; }
-    body { background:#fff; }
-    .no-print, .weekbar, .tabs, .reset, h1, .sub { display:none !important; }
+    @page { size:A4 landscape; margin:10mm; }
+    body { background:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    header, .weekbar, .tabs, .tools, .printbtn { display:none !important; }
     .wrap { max-width:none; padding:0; }
-    .card { border:none; padding:0; }
+    .report { border:none; padding:0; }
+    .scroll { overflow:visible; }
+    table.rt { min-width:0; }
+    table.rt td:first-child, table.rt th:first-child { position:static; max-width:none; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>⭐ جدول مسؤوليات ليلى الأسبوعي ⭐</h1>
-  <div class="sub">Laila's Weekly Responsibility Chart</div>
+  <header>
+    <h1>⭐ جدول مسؤوليات ليلى الأسبوعي ⭐</h1>
+    <div class="sub">Laila's Weekly Responsibility Chart</div>
+  </header>
 
   <div class="weekbar">
     <button id="next" aria-label="next week">›</button>
@@ -78,11 +98,11 @@
   </div>
 
   <div class="tabs" id="tabs"></div>
-  <div class="card" id="card"></div>
-  <button class="reset" id="reset">مسح تقييمات هذا اليوم</button>
-  <div class="reset" style="display:flex;gap:16px;justify-content:center">
-    <button class="reset" style="margin:0" id="export">⬇ نسخة احتياطية</button>
-    <label class="reset" style="margin:0;cursor:pointer">⬆ استعادة<input type="file" id="import" accept=".json" hidden></label>
+  <main id="card"></main>
+  <div class="tools">
+    <button class="reset" id="reset">مسح تقييمات هذا اليوم</button>
+    <button class="reset" id="export">⬇ نسخة احتياطية</button>
+    <label class="reset">⬆ استعادة<input type="file" id="import" accept=".json" hidden></label>
   </div>
 </div>
 
@@ -131,6 +151,8 @@ let day = Math.max(0, OFFS.findIndex(o=>o>=(new Date().getDay()+3)%7));
 let report = false;
 const esc = t => String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const noteOf = (wk,d) => data[wk]?.[d]?.note || "";
+const taskNote = (wk,d,i) => data[wk]?.[d]?.tn?.[i] || "";
+const grow = el => { el.style.height="auto"; el.style.height=(el.scrollHeight+2)+"px"; };
 function renderReport(wk, end){
   const fd = d => d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   const dayDate = o => { const x=new Date(ws); x.setDate(x.getDate()+o); return x.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); };
@@ -138,17 +160,22 @@ function renderReport(wk, end){
   const dayTot = cols.map(c=>c.reduce((a,b)=>a+b,0));
   const weekTot = dayTot.reduce((a,b)=>a+b,0);
   const cell = (n,m) => n ? n+"/"+m : "—";
+  const notes = DAYS.map((n,d)=>{
+    const lines = TASKS.map((t,i)=>taskNote(wk,d,i).trim() ? `<p><b>${t}:</b> ${esc(taskNote(wk,d,i))}</p>` : "").join("")
+      + (noteOf(wk,d).trim() ? `<p><b>ملاحظة اليوم:</b> ${esc(noteOf(wk,d))}</p>` : "");
+    return lines ? `<section><h4>${n}</h4>${lines}</section>` : "";
+  }).join("");
   document.getElementById("card").innerHTML =
-    `<div class="rtitle"><h2>تقرير ليلى الأسبوعي</h2><div>Laila's Weekly Report · ${fd(ws)} – ${fd(end)}</div></div>
-    <table class="rt"><thead><tr><th>المهمة</th>${DAYS.map((n,d)=>`<th>${n}<br><small>${dayDate(OFFS[d])}</small></th>`).join("")}<th>المجموع</th></tr></thead>
+    `<div class="report"><div class="rtitle"><h2>تقرير ليلى الأسبوعي</h2><div>Laila's Weekly Report · ${fd(ws)} – ${fd(end)}</div></div>
+    <div class="scroll"><table class="rt"><thead><tr><th>المهمة</th>${DAYS.map((n,d)=>`<th>${n}<br><small>${dayDate(OFFS[d])}</small></th>`).join("")}<th>المجموع</th></tr></thead>
     <tbody>${TASKS.map((t,i)=>{
       const rowTot = cols.reduce((a,c)=>a+c[i],0);
       return `<tr><td>${t}</td>${cols.map(c=>`<td>${cell(c[i],MAX[i])}</td>`).join("")}<td><b>${rowTot}/${MAX[i]*DAYS.length}</b></td></tr>`;
     }).join("")}</tbody>
-    <tfoot><tr><td>إجمالي اليوم</td>${dayTot.map(t=>`<td>${t}/${MAXSUM}</td>`).join("")}<td>${weekTot}/${MAXSUM*DAYS.length}</td></tr></tfoot></table>
+    <tfoot><tr><td>إجمالي اليوم</td>${dayTot.map(t=>`<td>${t}/${MAXSUM}</td>`).join("")}<td>${weekTot}/${MAXSUM*DAYS.length}</td></tr></tfoot></table></div>
     <div class="rsum"><span>إجمالي الأسبوع</span><b>${weekTot}/${MAXSUM*DAYS.length}</b></div>
-    ${DAYS.some((_,d)=>noteOf(wk,d).trim()) ? `<div class="rcm"><h3>الملاحظات</h3>${DAYS.map((n,d)=>noteOf(wk,d).trim()?`<p><b>${n}:</b> ${esc(noteOf(wk,d))}</p>`:"").join("")}</div>` : ""}
-    <div style="text-align:center;margin-top:16px" class="no-print"><button class="printbtn" onclick="window.print()">🖨 طباعة التقرير</button></div>`;
+    ${notes ? `<div class="rcm"><h3>الملاحظات</h3>${notes}</div>` : ""}
+    <button class="printbtn" onclick="window.print()">🖨 طباعة التقرير</button></div>`;
 }
 
 const avgOf = scores => { const v=scores.map((n,i)=>n? n*10/MAX[i%MAX.length] : 0).filter(n=>n); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
@@ -175,13 +202,15 @@ function render(){
   const sc = dayScores(wk,day);
   const sum = sc.reduce((a,b)=>a+b,0);
   document.getElementById("card").innerHTML =
-    `<div class="head"><h2>${DAYS[day]}</h2></div>` +
-    TASKS.map((t,i)=>`<div class="row"><label for="t${i}">${t}</label>
+    `<h2 class="day-title">${DAYS[day]}</h2>` +
+    TASKS.map((t,i)=>`<div class="task ${sc[i]?"done":""}"><div class="line"><label for="t${i}">${t}</label>
       <select id="t${i}" data-i="${i}" class="${sc[i]?"set":""}"><option value="0">—</option>
       ${Array.from({length:MAX[i]},(_,k)=>`<option value="${k+1}" ${sc[i]===k+1?"selected":""}>${k+1}/${MAX[i]}</option>`).join("")}
-      </select></div>`).join("") +
-    `<div class="foot"><span>إجمالي ${DAYS[day]}</span><b>${sum}/${MAXSUM}</b></div>` +
-    `<label class="cm">ملاحظات ${DAYS[day]}<textarea id="note" dir="auto" placeholder="اكتب ملاحظة...">${esc(noteOf(wk,day))}</textarea></label>`;
+      </select></div>
+      <textarea rows="1" dir="auto" data-note="${i}" aria-label="تعليق ${t}" placeholder="💬 أضف تعليق...">${esc(taskNote(wk,day,i))}</textarea></div>`).join("") +
+    `<label class="cm">ملاحظات ${DAYS[day]}<textarea id="note" dir="auto" placeholder="اكتب ملاحظة...">${esc(noteOf(wk,day))}</textarea></label>` +
+    `<div class="foot"><span>إجمالي ${DAYS[day]}</span><b>${sum}/${MAXSUM}</b></div>`;
+  document.querySelectorAll("#card textarea").forEach(grow);
 }
 
 document.addEventListener("click", e=>{
@@ -194,9 +223,12 @@ document.addEventListener("change", e=>{
   save(wk); render();
 });
 document.addEventListener("input", e=>{
-  if(e.target.id!=="note") return;
+  if(!e.target.matches("#card textarea")) return;
   const wk=iso(ws); data[wk] ??= {}; data[wk][day] ??= {};
-  data[wk][day].note = e.target.value;
+  const i = e.target.dataset.note;
+  if(i===undefined) data[wk][day].note = e.target.value;
+  else (data[wk][day].tn ??= {})[i] = e.target.value;
+  grow(e.target);
   save(wk);
 });
 document.getElementById("prev").onclick = ()=>{ ws.setDate(ws.getDate()-7); render(); };

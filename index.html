@@ -42,6 +42,11 @@
   table.rt td:first-child, table.rt th:first-child { text-align:right; }
   table.rt thead th { background:#f1ecff; }
   table.rt tfoot td { font-weight:700; background:#eef7ee; color:var(--green); }
+  .cm { display:block; margin-top:14px; font-weight:600; }
+  .cm textarea { width:100%; margin-top:6px; min-height:84px; border:1px solid var(--line); border-radius:12px; padding:10px; font:inherit; font-weight:400; resize:vertical; }
+  .rcm { margin-top:14px; font-size:14px; }
+  .rcm h3 { margin:0 0 6px; font-size:15px; }
+  .rcm p { margin:0 0 6px; white-space:pre-wrap; overflow-wrap:anywhere; }
   .printbtn { background:var(--accent); color:#fff; border:none; border-radius:999px; padding:10px 18px; font:inherit; cursor:pointer; }
   .rtitle { text-align:center; margin-bottom:12px; }
   .rtitle h2 { margin:0 0 4px; }
@@ -124,6 +129,8 @@ let ws = weekStart(new Date());
 let day = Math.max(0, OFFS.findIndex(o=>o>=(new Date().getDay()+3)%7));
 
 let report = false;
+const esc = t => String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const noteOf = (wk,d) => data[wk]?.[d]?.note || "";
 function renderReport(wk, end){
   const fd = d => d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   const dayDate = o => { const x=new Date(ws); x.setDate(x.getDate()+o); return x.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); };
@@ -140,6 +147,7 @@ function renderReport(wk, end){
     }).join("")}</tbody>
     <tfoot><tr><td>إجمالي اليوم</td>${dayTot.map(t=>`<td>${t}/${MAXSUM}</td>`).join("")}<td>${weekTot}/${MAXSUM*DAYS.length}</td></tr></tfoot></table>
     <div class="rsum"><span>إجمالي الأسبوع</span><b>${weekTot}/${MAXSUM*DAYS.length}</b></div>
+    ${DAYS.some((_,d)=>noteOf(wk,d).trim()) ? `<div class="rcm"><h3>الملاحظات</h3>${DAYS.map((n,d)=>noteOf(wk,d).trim()?`<p><b>${n}:</b> ${esc(noteOf(wk,d))}</p>`:"").join("")}</div>` : ""}
     <div style="text-align:center;margin-top:16px" class="no-print"><button class="printbtn" onclick="window.print()">🖨 طباعة التقرير</button></div>`;
 }
 
@@ -172,7 +180,8 @@ function render(){
       <select id="t${i}" data-i="${i}" class="${sc[i]?"set":""}"><option value="0">—</option>
       ${Array.from({length:MAX[i]},(_,k)=>`<option value="${k+1}" ${sc[i]===k+1?"selected":""}>${k+1}/${MAX[i]}</option>`).join("")}
       </select></div>`).join("") +
-    `<div class="foot"><span>إجمالي ${DAYS[day]}</span><b>${sum}/${MAXSUM}</b></div>`;
+    `<div class="foot"><span>إجمالي ${DAYS[day]}</span><b>${sum}/${MAXSUM}</b></div>` +
+    `<label class="cm">ملاحظات ${DAYS[day]}<textarea id="note" dir="auto" placeholder="اكتب ملاحظة...">${esc(noteOf(wk,day))}</textarea></label>`;
 }
 
 document.addEventListener("click", e=>{
@@ -184,10 +193,16 @@ document.addEventListener("change", e=>{
   data[wk][day][e.target.dataset.i] = +e.target.value;
   save(wk); render();
 });
+document.addEventListener("input", e=>{
+  if(e.target.id!=="note") return;
+  const wk=iso(ws); data[wk] ??= {}; data[wk][day] ??= {};
+  data[wk][day].note = e.target.value;
+  save(wk);
+});
 document.getElementById("prev").onclick = ()=>{ ws.setDate(ws.getDate()-7); render(); };
 document.getElementById("next").onclick = ()=>{ ws.setDate(ws.getDate()+7); render(); };
 document.getElementById("reset").onclick = ()=>{
-  if(confirm("مسح كل تقييمات "+DAYS[day]+"؟")){ const wk=iso(ws); if(data[wk]) delete data[wk][day]; save(wk); render(); }
+  if(confirm("مسح كل تقييمات وملاحظات "+DAYS[day]+"؟")){ const wk=iso(ws); if(data[wk]) delete data[wk][day]; save(wk); render(); }
 };
 
 // ---- Backup / restore ----
